@@ -1,0 +1,91 @@
+<div class="notfound" *ngIf="notFound()">
+  <div class="title">Pack not found</div>
+  <a routerLink="/" class="link">Back to library</a>
+</div>
+
+<section *ngIf="pack() as p" class="pack">
+  <div class="top">
+    <div class="badge" [style.background]="p.color"></div>
+
+    <div class="meta">
+      <div class="name-row">
+        <div class="name" *ngIf="!editName()">{{ p.name }}</div>
+        <div class="edit" *ngIf="editName()">
+          <input [value]="nameDraft()" (input)="nameDraft.set(($any($event.target)).value)" />
+          <input
+            [value]="tagsDraft()"
+            (input)="tagsDraft.set(($any($event.target)).value)"
+            placeholder="tags, comma, separated"
+          />
+          <div class="edit-actions">
+            <button class="btn" (click)="saveEdit()">Save</button>
+            <button class="btn secondary" (click)="editName.set(false)">Cancel</button>
+          </div>
+        </div>
+
+        <div class="tags" *ngIf="!editName() && p.tags.length">
+          <span class="tag" *ngFor="let t of p.tags">#{{ t }}</span>
+        </div>
+      </div>
+
+      <div class="sub">{{ p.items.length }} link{{ p.items.length === 1 ? '' : 's' }}</div>
+    </div>
+
+    <div class="actions">
+      <button class="btn secondary" (click)="startEdit()" *ngIf="!editName()">Edit</button>
+      <button class="btn secondary" (click)="copyShare()">Copy share link</button>
+      <button class="btn secondary" (click)="openAll()" [disabled]="p.items.length === 0">Open all</button>
+      <button class="btn danger" (click)="deletePack()">Archive</button>
+    </div>
+  </div>
+
+  <div class="quick">
+    <input
+      placeholder="Paste a URL to add…"
+      [value]="quickUrl()"
+      (input)="quickUrl.set(($any($event.target)).value)"
+      (keydown.enter)="addQuick()"
+    />
+    <button class="btn" (click)="addQuick()">Add</button>
+  </div>
+
+  <div class="items">
+    <div class="item" *ngFor="let item of p.items">
+      <div class="item-main">
+        <a class="url" [href]="item.url" target="_blank" rel="noreferrer">{{ item.title || item.url }}</a>
+        <div class="url-sub" *ngIf="item.title">{{ item.url }}</div>
+
+        <div class="edit-row">
+          <input
+            class="mini-input"
+            [value]="item.title || ''"
+            (change)="updateItem(item.id, ($any($event.target)).value, item.note || '')"
+            placeholder="Title (optional)"
+          />
+          <input
+            class="mini-input"
+            [value]="item.note || ''"
+            (change)="updateItem(item.id, item.title || '', ($any($event.target)).value)"
+            placeholder="Note (optional)"
+          />
+        </div>
+      </div>
+
+      <div class="item-actions">
+        <button class="mini" (click)="removeItem(item.id)">Remove</button>
+      </div>
+    </div>
+
+    <div class="empty" *ngIf="p.items.length === 0">
+      <div class="empty-title">This shelf is empty.</div>
+      <div class="empty-sub">
+        Install the PWA, then share a link into TabTamer — or paste one above.
+      </div>
+    </div>
+  </div>
+
+  <div class="hint">
+    Tip: for the best mobile flow, install TabTamer as an app (Add to Home Screen), then use your browser’s
+    <b>Share</b> button.
+  </div>
+</section>

@@ -1,0 +1,43 @@
+<header class="topbar">
+  <a class="brand" routerLink="/">
+    <span class="logo">TT</span>
+    <span class="name">TabTamer</span>
+  </a>
+  <nav class="nav">
+    <a class="navlink" routerLink="/">Library</a>
+    <a class="navlink" href="https://github.com" target="_blank" rel="noreferrer">GitHub</a>
+  </nav>
+</header>
+
+<main class="stage">
+  <router-outlet />
+</main>
+
+<!-- Share intake overlay (PWA Web Share Target) -->
+<div class="modal-backdrop" *ngIf="canShowShare()">
+  <div class="modal">
+    <div class="modal-title">Add shared link</div>
+    <div class="modal-body">
+      <div class="share-url">{{ shareUrl() }}</div>
+      <div class="share-meta" *ngIf="shareTitle()">{{ shareTitle() }}</div>
+      <div class="share-meta" *ngIf="shareText()">{{ shareText() }}</div>
+
+      <div class="modal-actions">
+        <button class="btn" (click)="createPackFromShare()">Create new pack</button>
+        <button class="btn secondary" (click)="dismissShare()">Not now</button>
+      </div>
+
+      <div class="modal-subtitle" *ngIf="packs().length">Or add to an existing pack</div>
+      <div class="pack-grid">
+        <button
+          class="pack-chip"
+          *ngFor="let p of packs()"
+          (click)="addSharedToPack(p.id)"
+        >
+          <span class="dot" [style.background]="p.color"></span>
+          <span class="label">{{ p.name }}</span>
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

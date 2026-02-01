@@ -1,0 +1,81 @@
+<section class="hero">
+  <div class="hero-left">
+    <h1>Library shelves for your tab chaos</h1>
+    <p>
+      Save “tab packs” from your phone’s share sheet, reopen later, then archive.
+      Works offline.
+    </p>
+
+    <div class="actions">
+      <button class="btn" (click)="openCreate()">New pack</button>
+      <button class="btn secondary" (click)="exportAll()">Export</button>
+      <label class="btn secondary file">
+        Import
+        <input type="file" accept="application/json" (change)="importFromFile($event)" />
+      </label>
+    </div>
+  </div>
+
+  <div class="hero-right">
+    <div class="search">
+      <input
+        class="search-input"
+        placeholder="Search packs or tags…"
+        [value]="query()"
+        (input)="query.set(($any($event.target)).value)"
+      />
+      <button class="pill" *ngIf="tag()" (click)="tag.set(null)">Tag: {{ tag() }} ✕</button>
+    </div>
+
+    <div class="tag-row" *ngIf="tags().length">
+      <button class="tag" *ngFor="let t of tags()" (click)="tag.set(t)">
+        #{{ t }}
+      </button>
+    </div>
+  </div>
+</section>
+
+<section class="shelves">
+  <div class="shelf" *ngFor="let pack of filtered(); let i = index">
+    <a class="book" [routerLink]="['/pack', pack.id]" [style.borderColor]="pack.color">
+      <div class="spine" [style.background]="pack.color"></div>
+      <div class="book-body">
+        <div class="book-title">{{ pack.name }}</div>
+        <div class="book-sub">
+          {{ pack.items.length }} link{{ pack.items.length === 1 ? '' : 's' }}
+          <span *ngIf="pack.tags.length"> · {{ pack.tags.join(' · ') }}</span>
+        </div>
+      </div>
+    </a>
+
+    <div class="book-actions">
+      <button class="mini" (click)="copyPackLink(pack)">Copy link</button>
+    </div>
+  </div>
+
+  <div class="empty" *ngIf="filtered().length === 0">
+    <div class="empty-title">No packs yet.</div>
+    <div class="empty-sub">Hit <b>New pack</b>, or install the PWA and share a link into TabTamer.</div>
+  </div>
+</section>
+
+<div class="modal-backdrop" *ngIf="showCreate()">
+  <div class="modal">
+    <div class="modal-title">Create a new pack</div>
+    <div class="modal-body">
+      <label class="field">
+        <span>Name</span>
+        <input [value]="newName()" (input)="newName.set(($any($event.target)).value)" placeholder="e.g., Japan trip" />
+      </label>
+      <label class="field">
+        <span>Tags (comma separated)</span>
+        <input [value]="newTags()" (input)="newTags.set(($any($event.target)).value)" placeholder="travel, shopping, research" />
+      </label>
+
+      <div class="modal-actions">
+        <button class="btn" (click)="createPack()">Create</button>
+        <button class="btn secondary" (click)="showCreate.set(false)">Cancel</button>
+      </div>
+    </div>
+  </div>
+</div>

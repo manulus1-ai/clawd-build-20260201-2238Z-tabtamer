@@ -1,0 +1,38 @@
+<section class="wrap">
+  <div class="card" *ngIf="error()">
+    <div class="title">Import failed</div>
+    <div class="sub">{{ error() }}</div>
+    <a routerLink="/" class="link">Back to library</a>
+  </div>
+
+  <div class="card" *ngIf="payload() as p">
+    <div class="title">Import tab pack</div>
+    <div class="pack-preview">
+      <div class="badge" [style.background]="p.pack.color"></div>
+      <div>
+        <div class="name">{{ p.pack.name }}</div>
+        <div class="sub">{{ p.pack.items.length }} link{{ p.pack.items.length === 1 ? '' : 's' }}</div>
+        <div class="tags" *ngIf="p.pack.tags.length">
+          <span class="tag" *ngFor="let t of p.pack.tags">#{{ t }}</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="list">
+      <div class="row" *ngFor="let item of p.pack.items.slice(0, 5)">
+        <div class="row-title">{{ item.title || item.url }}</div>
+        <div class="row-url" *ngIf="item.title">{{ item.url }}</div>
+      </div>
+      <div class="more" *ngIf="p.pack.items.length > 5">…and {{ p.pack.items.length - 5 }} more</div>
+    </div>
+
+    <div class="actions">
+      <button class="btn" (click)="import()" [disabled]="importing()">Import to my library</button>
+      <a class="btn secondary" routerLink="/">Cancel</a>
+    </div>
+
+    <div class="hint">
+      This creates a <b>new</b> local pack on this device. To move packs between devices, use Export/Import JSON.
+    </div>
+  </div>
+</section>
